@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cielo de Ánimo 🌙</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at bottom, #0d1b2a, #000);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .message {
+      position: absolute;
+      color: #ffccd5;
+      font-size: 22px;
+      font-weight: bold;
+      text-shadow: 0 0 10px #ff4fa0;
+      opacity: 0;
+      transition: opacity 1s;
+    }
+
+    .music-btn {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ff80b5;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-size: 18px;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(255, 192, 203, 0.7);
+      transition: transform 0.2s;
+    }
+
+    .music-btn:hover {
+      transform: translateX(-50%) scale(1.05);
+      background: #ff5c9e;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+
+  <button class="music-btn" onclick="playMusic()">🎶 Toca para música</button>
+  <audio id="bg-music" loop>
+    <source src="Carla Morrison Te Regalo (official video).mp3" type="audio/mpeg">
+    Tu navegador no soporta audio.
+  </audio>
+
+  <script>
+    const canvas = document.getElementById('sky');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const stars = [];
+    for (let i = 0; i < 150; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 1.5,
+        alpha: Math.random()
+      });
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'white';
+      stars.forEach(star => {
+        ctx.globalAlpha = star.alpha;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function twinkleStars() {
+      stars.forEach(star => {
+        star.alpha += (Math.random() - 0.5) * 0.05;
+        if (star.alpha < 0.1) star.alpha = 0.1;
+        if (star.alpha > 1) star.alpha = 1;
+      });
+    }
+
+    function shootingStar(x, y) {
+      let length = 80;
+      let angle = Math.PI / 4;
+      let speed = 8;
+
+      function animate() {
+        ctx.strokeStyle = 'white';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - length * Math.cos(angle), y - length * Math.sin(angle));
+        ctx.stroke();
+
+        x += speed * Math.cos(angle);
+        y += speed * Math.sin(angle);
+        length *= 0.98;
+        if (length > 1) requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    const messages = [
+      "Eres la estrella más brillante 🌟",
+      "Estoy muy orgulloso de ti 💖",
+      "Todo va a estar bien ✨",
+      "Eres fuerte y capaz 💪",
+      "Confía, estoy contigo siempre 💕",
+      "Mi amor, sos mi alegría diaria 🌸",
+      "Siempre veo tu luz brillar, preciosa 💫",
+      "Un abrazo grande, aunque sea virtual 🤗",
+      "Tu sonrisa hace mi mundo más lindo 😘",
+      "Sos increíble, nunca lo olvides 💗",
+      "Cada día a tu lado es un regalo 🎁",
+      "Respirá profundo, mi vida, todo pasa 💕",
+      "Sos mi lugar feliz en cualquier momento 🌷",
+      "Hoy puede ser difícil, pero sos más fuerte 💪",
+      "Te adoro, mi cielo, siempre y para siempre 💖",
+      "Nunca subestimes lo especial que sos ✨",
+      "Sonreí aunque sea un poquito, amor 🌸",
+      "Sos hermosa por dentro y por fuera 💕",
+      "Mi corazón es tuyo, no importa nada más 💗",
+      "Cada momento difícil se vuelve leve con vos 💫"
+    ];
+
+    function showMessage(text) {
+      const msg = document.createElement("div");
+      msg.className = "message";
+      msg.innerText = text;
+      msg.style.left = Math.random() * (window.innerWidth - 300) + "px";
+      msg.style.top = Math.random() * (window.innerHeight - 100) + "px";
+      document.body.appendChild(msg);
+
+      setTimeout(() => msg.style.opacity = 1, 100);
+      setTimeout(() => {
+        msg.style.opacity = 0;
+        setTimeout(() => msg.remove(), 1000);
+      }, 4000);
+    }
+
+    canvas.addEventListener("click", e => {
+      shootingStar(e.clientX, e.clientY);
+      const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+      showMessage(randomMsg);
+    });
+
+    function animate() {
+      drawStars();
+      twinkleStars();
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    function playMusic() {
+      document.getElementById("bg-music").play();
+    }
+  </script>
+</body>
+</html>
